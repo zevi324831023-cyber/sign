@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none';">
+  <title>הצעת מחיר וחתימה אלקטרונית</title>
+  <style>
+    :root {
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --success-border: #86efac;
+      --warning: #92400e;
+      --warning-bg: #fffbeb;
+      --warning-border: #fcd34d;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.55;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    button, input, textarea, select {
+      font-family: var(--font);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .app-shell {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 12px 56px 12px;
+    }
+
+    /* Persistent dismissible alert */
+    .alert {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .alert-body {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .alert-close {
+      flex: 0 0 auto;
+      min-width: 34px;
+      min-height: 34px;
+      border: 1px solid currentColor;
+      border-radius: 8px;
+      background: transparent;
+      color: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .alert-error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .alert-warn {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-color: var(--warning-border);
+    }
+
+    .alert-ok {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    #errBanner {
+      position: sticky;
+      top: 8px;
+      z-index: 900;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+    }
+
+    /* Skeleton loader */
+    .skeleton-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .sk-line {
+      height: 14px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 200% 100%;
+      animation: skPulse 1.4s ease-in-out infinite;
+      margin-bottom: 10px;
+    }
+
+    .sk-title { height: 26px; width: 52%; margin-bottom: 14px; }
+    .sk-sub { height: 14px; width: 76%; }
+    .sk-short { width: 38%; }
+    .sk-block { height: 110px; border-radius: 10px; margin: 14px 0; }
+    .sk-btn-row { display: flex; gap: 10px; margin-top: 14px; }
+    .sk-btn { height: 48px; flex: 1; border-radius: 10px; margin-bottom: 0; }
+
+    @keyframes skPulse {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* View mode switcher (mobile / A4 original) */
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      min-height: 38px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .zoom-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .zoom-btn {
+      min-width: 38px;
+      min-height: 38px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .zoom-val {
+      min-width: 44px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* A4 viewport wrapper */
+    .a4-viewport {
+      width: 100%;
+    }
+
+    .a4-viewport.is-a4 {
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #cbd5e1;
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      max-height: 76vh;
+    }
+
+    .a4-scale-box {
+      width: 100%;
+    }
+
+    .a4-viewport.is-a4 .a4-scale-box {
+      width: 794px;
+    }
+
+    /* Quote document surface + 4 styles */
+    .quote-doc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .a4-viewport.is-a4 .quote-doc {
+      width: 794px;
+      min-height: 1123px;
+      border-radius: 4px;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.22);
+      margin-bottom: 0;
+    }
+
+    .q-header {
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .q-body {
+      padding: 20px;
+    }
+
+    .biz-name {
+      margin: 0 0 4px 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.25;
+    }
+
+    .biz-meta {
+      font-size: 13px;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .header-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .doc-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .signed-pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .valid-pill {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 580px) {
+      .info-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .a4-viewport.is-a4 .info-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .info-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+
+    .info-box-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .tbl-wrap {
+      overflow-x: auto;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table.q-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    table.q-table th, table.q-table td {
+      padding: 10px 8px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    table.q-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    table.q-table th {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    table.q-table th:nth-child(n+5),
+    table.q-table td:nth-child(n+5) {
+      white-space: nowrap;
+    }
+
+    .line-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .opt-excluded {
+      color: #64748b;
+      font-style: italic;
+    }
+
+    .totals-box {
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      margin-bottom: 16px;
+    }
+
+    .tot-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 0;
+      font-size: 14.5px;
+    }
+
+    .tot-grand {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .sec-title {
+      margin: 16px 0 6px 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .pre-text {
+      white-space: pre-wrap;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      word-break: break-word;
+    }
+
+    /* Style: classic (default) */
+    .quote-doc.style-classic {
+      border-top: 6px solid var(--primary);
+    }
+
+    /* Style: modern */
+    .quote-doc.style-modern .q-header {
+      background: var(--primary);
+      color: #ffffff;
+      border-bottom: 0;
+    }
+
+    .quote-doc.style-modern .biz-name,
+    .quote-doc.style-modern .biz-meta,
+    .quote-doc.style-modern .valid-pill {
+      color: #ffffff;
+    }
+
+    .quote-doc.style-modern .biz-meta,
+    .quote-doc.style-modern .valid-pill {
+      opacity: 0.92;
+    }
+
+    .quote-doc.style-modern .doc-badge {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .quote-doc.style-modern .info-box {
+      border-right: 4px solid var(--primary);
+    }
+
+    /* Style: dark */
+    .quote-doc.style-dark {
+      background: #0f172a;
+      color: #f8fafc;
+      border-color: #1e293b;
+    }
+
+    .quote-doc.style-dark .q-header {
+      background: #1e293b;
+      border-bottom-color: #334155;
+    }
+
+    .quote-doc.style-dark .biz-name {
+      color: #ffffff;
+    }
+
+    .quote-doc.style-dark .biz-meta,
+    .quote-doc.style-dark .valid-pill,
+    .quote-doc.style-dark .line-desc {
+      color: #cbd5e1;
+    }
+
+    .quote-doc.style-dark .doc-badge {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .quote-doc.style-dark .info-box,
+    .quote-doc.style-dark .totals-box,
+    .quote-doc.style-dark .pre-text {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+
+    .quote-doc.style-dark .info-box-title,
+    .quote-doc.style-dark .sec-title {
+      color: #93c5fd;
+    }
+
+    .quote-doc.style-dark .tbl-wrap {
+      border-color: #334155;
+    }
+
+    .quote-doc.style-dark table.q-table td {
+      border-bottom-color: #334155;
+      color: #f8fafc;
+    }
+
+    .quote-doc.style-dark .opt-excluded {
+      color: #94a3b8;
+    }
+
+    /* Style: clean */
+    .quote-doc.style-clean {
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .quote-doc.style-clean .q-header {
+      border-bottom: 2px solid var(--text);
+    }
+
+    .quote-doc.style-clean .biz-name {
+      color: var(--text);
+    }
+
+    .quote-doc.style-clean .doc-badge {
+      background: transparent;
+      color: var(--text);
+      border: 1.5px solid var(--text);
+      border-radius: 6px;
+    }
+
+    .quote-doc.style-clean .info-box,
+    .quote-doc.style-clean .totals-box,
+    .quote-doc.style-clean .pre-text {
+      background: #ffffff;
+      border-color: var(--border);
+    }
+
+    .quote-doc.style-clean table.q-table th {
+      background: #f8fafc;
+      color: var(--text);
+      border-bottom: 2px solid var(--text);
+    }
+
+    .quote-doc.style-clean .tot-grand {
+      background: var(--text);
+      color: #ffffff;
+    }
+
+    /* Action cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      opacity: 0.62;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-wa {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 0 12px;
+      font-size: 13.5px;
+    }
+
+    /* Form fields & inline validation */
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .input, .textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      font-size: 16px;
+      color: var(--text);
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .field-error-msg {
+      margin-top: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    .is-invalid {
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16) !important;
+    }
+
+    /* OTP box */
+    .otp-panel {
+      margin-bottom: 16px;
+      padding: 14px;
+      border: 1.5px solid #bfdbfe;
+      background: #eff6ff;
+      border-radius: 12px;
+    }
+
+    .otp-info {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e3a8a;
+      margin-bottom: 10px;
+    }
+
+    .otp-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .otp-input {
+      direction: ltr;
+      text-align: center;
+      font-size: 22px;
+      letter-spacing: 8px;
+      font-weight: 700;
+    }
+
+    .otp-status {
+      margin-top: 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      min-height: 20px;
+    }
+
+    .otp-status.ok { color: var(--success); }
+    .otp-status.err { color: var(--danger); }
+    .otp-status.busy { color: var(--muted); }
+
+    /* Checkboxes */
+    .check-field {
+      margin-bottom: 12px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin: 1px 0 0 0;
+      flex: 0 0 auto;
+      accent-color: var(--primary);
+    }
+
+    /* Signature pad */
+    .sig-pad-wrap {
+      border: 2px dashed var(--border-strong);
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 6px;
+      touch-action: none;
+    }
+
+    #sigCanvas {
+      width: 100%;
+      height: 175px;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .sig-pad-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Signed audit box */
+    .signed-audit {
+      background: var(--success-bg);
+      border: 1.5px solid var(--success-border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .signed-title {
+      margin: 0 0 8px 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    .signed-img {
+      max-width: 280px;
+      max-height: 110px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      margin: 10px 0;
+      display: block;
+    }
+
+    .hash-txt {
+      font-size: 11.5px;
+      color: var(--muted);
+      word-break: break-all;
+      direction: ltr;
+      text-align: left;
+    }
+
+    /* Share modal / privacy warning */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-title {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-text {
+      margin: 0 0 14px 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .share-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 380px) {
+      .app-shell { padding: 10px 8px 48px 8px; }
+      .q-header, .q-body, .card { padding: 14px; }
+      .biz-name { font-size: 19px; }
+      .share-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Persistent error banner -->
+    <div id="errBanner" class="alert alert-error hidden" role="alert" aria-live="assertive">
+      <div id="errBannerText" class="alert-body"></div>
+      <button type="button" id="btnCloseErr" class="alert-close" aria-label="סגור הודעת שגיאה">×</button>
+    </div>
+
+    <!-- Persistent status banner -->
+    <div id="statusBanner" class="alert hidden" role="status" aria-live="polite">
+      <div id="statusBannerText" class="alert-body"></div>
+      <button type="button" id="btnCloseStatus" class="alert-close" aria-label="סגור הודעה">×</button>
+    </div>
+
+    <!-- Instant skeleton -->
+    <section id="skeletonView" aria-label="טוען הצעת מחיר">
+      <div class="skeleton-card">
+        <div class="sk-line sk-title"></div>
+        <div class="sk-line sk-sub"></div>
+        <div class="sk-line sk-short"></div>
+      </div>
+      <div class="skeleton-card">
+        <div class="sk-line sk-sub"></div>
+        <div class="sk-line sk-block"></div>
+        <div class="sk-line sk-sub"></div>
+        <div class="sk-btn-row">
+          <div class="sk-line sk-btn"></div>
+          <div class="sk-line sk-btn"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main loaded content -->
+    <div id="docContent" class="hidden">
+      <!-- Mobile / Original A4 switcher -->
+      <div id="viewBar" class="view-bar">
+        <div class="seg-group" role="group" aria-label="מצב תצוגה">
+          <button type="button" id="btnModeMobile" class="seg-btn" aria-pressed="true">מותאם לטלפון</button>
+          <button type="button" id="btnModeA4" class="seg-btn" aria-pressed="false">כמו במקור</button>
+        </div>
+        <div id="zoomControls" class="zoom-controls hidden" aria-label="שליטה בזום">
+          <button type="button" id="btnZoomOut" class="zoom-btn" aria-label="הקטן תצוגה">-</button>
+          <span id="zoomValue" class="zoom-val tabular">100%</span>
+          <button type="button" id="btnZoomIn" class="zoom-btn" aria-label="הגדל תצוגה">+</button>
+        </div>
+      </div>
+
+      <!-- Quote document (classic / modern / dark / clean) -->
+      <div id="a4Viewport" class="a4-viewport">
+        <div id="a4ScaleBox" class="a4-scale-box">
+          <article id="quoteDoc" class="quote-doc style-classic">
+            <header id="headerCard" class="q-header"></header>
+            <div id="quoteBodyCard" class="q-body"></div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Read-only (view) download bar -->
+      <section id="viewOnlySection" class="card hidden">
+        <div style="font-size: 14px; color: var(--muted); margin-bottom: 8px;">
+          מסמך זה פתוח לצפייה בלבד. ניתן להוריד עותק PDF למכשיר.
+        </div>
+        <div class="actions-bar" style="margin-top: 0;">
+          <button type="button" id="btnViewDownload" class="btn btn-primary" style="flex: 1 1 200px;">הורד PDF</button>
+        </div>
+      </section>
+
+      <!-- Initial CTA before signing -->
+      <section id="ctaSection" class="card hidden">
+        <div style="font-size: 14px; color: var(--muted); margin-bottom: 10px;">
+          לאחר קריאת ההצעה והתנאים ניתן להמשיך לחתימה אלקטרונית או לבקש שינוי מבעל העסק.
+        </div>
+        <div class="actions-bar" style="margin-top: 0;">
+          <button type="button" id="btnStartSign" class="btn btn-primary" style="flex: 2 1 180px;">לחתימה</button>
+          <button type="button" id="btnOpenChange" class="btn btn-secondary" style="flex: 1 1 140px;">בקש שינוי</button>
+        </div>
+      </section>
+
+      <!-- Change request form -->
+      <section id="changeSection" class="card hidden">
+        <h2 class="sec-title" style="margin-top: 0;">בקשת שינוי בהצעת המחיר</h2>
+        <div class="field">
+          <label for="changeTextInput">מה תרצו לשנות בהצעה?</label>
+          <textarea id="changeTextInput" class="textarea" maxlength="2000" placeholder="פרטו כאן את השינוי המבוקש..."></textarea>
+          <div id="errChangeText" class="field-error-msg hidden" role="alert"></div>
+        </div>
+        <div class="actions-bar">
+          <button type="button" id="btnSubmitChange" class="btn btn-primary" style="flex: 2 1 170px;">שלח בקשת שינוי</button>
+          <button type="button" id="btnCancelChange" class="btn btn-secondary" style="flex: 1 1 110px;">ביטול</button>
+        </div>
+      </section>
+
+      <!-- Signing form -->
+      <section id="signFormSection" class="card hidden">
+        <h2 class="sec-title" style="margin-top: 0;">אישור וחתימה אלקטרונית</h2>
+
+        <div id="otpBox" class="otp-panel hidden">
+          <div id="otpInfoText" class="otp-info">שולח קוד אימות למייל...</div>
+          <div class="field" style="margin-bottom: 8px;">
+            <label for="otpCodeInput">קוד אימות (6 ספרות מהמייל)</label>
+            <div class="otp-input-wrap">
+              <input type="text" id="otpCodeInput" class="input otp-input tabular" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" aria-describedby="otpStatusText">
+            </div>
+            <div id="otpStatusText" class="otp-status" aria-live="polite"></div>
+            <div id="errOtpCode" class="field-error-msg hidden" role="alert"></div>
+          </div>
+          <button type="button" id="btnResendOtp" class="btn btn-secondary btn-sm">שלח קוד חדש</button>
+        </div>
+
+        <div class="field">
+          <label for="signerNameInput">שם מלא</label>
+          <input type="text" id="signerNameInput" class="input" maxlength="120" autocomplete="name" placeholder="שם פרטי ושם משפחה">
+          <div id="errSignerName" class="field-error-msg hidden" role="alert"></div>
+        </div>
+
+        <div class="field">
+          <label for="signerIdInput">מספר תעודת זהות</label>
+          <input type="text" id="signerIdInput" class="input tabular" inputmode="numeric" maxlength="9" autocomplete="off" style="direction: ltr; text-align: right;" placeholder="9 ספרות">
+          <div id="errSignerId" class="field-error-msg hidden" role="alert"></div>
+        </div>
+
+        <div class="check-field">
+          <label class="check-row" id="termsCheckRow">
+            <input type="checkbox" id="chkAcceptTerms">
+            <span>קראתי ואני מאשר את ההצעה והתנאים</span>
+          </label>
+          <div id="errAcceptTerms" class="field-error-msg hidden" role="alert"></div>
+        </div>
+
+        <div class="check-field hidden" id="cancelPolicyField">
+          <label class="check-row" id="cancelPolicyCheckRow">
+            <input type="checkbox" id="chkAcceptCancelPolicy">
+            <span>קראתי ואני מאשר את מדיניות הביטול המפורטת במסמך</span>
+          </label>
+          <div id="errAcceptCancel" class="field-error-msg hidden" role="alert"></div>
+        </div>
+
+        <div class="field">
+          <label for="sigCanvas">חתימה בכתב יד (באצבע או בעכבר)</label>
+          <div id="sigPadWrap" class="sig-pad-wrap">
+            <canvas id="sigCanvas" width="520" height="175" tabindex="0" aria-label="אזור חתימה בכתב יד"></canvas>
+          </div>
+          <div class="sig-pad-tools">
+            <span>חתמו בתוך המסגרת</span>
+            <button type="button" id="btnClearSig" class="btn btn-secondary btn-sm">נקה חתימה</button>
+          </div>
+          <div id="errSigPad" class="field-error-msg hidden" role="alert"></div>
+        </div>
+
+        <div class="actions-bar">
+          <button type="button" id="btnConfirmSign" class="btn btn-primary" style="flex: 2 1 180px;">אשר וחתום</button>
+          <button type="button" id="btnBackFromSign" class="btn btn-secondary" style="flex: 1 1 110px;">חזרה</button>
+        </div>
+      </section>
+
+      <!-- Signed confirmation & actions -->
+      <section id="signedSection" class="card hidden">
+        <div class="signed-audit">
+          <h2 id="signedHeading" class="signed-title">נחתם בהצלחה</h2>
+          <div id="signedAuditMeta" style="font-size: 14px;"></div>
+          <img id="signedAuditImg" class="signed-img hidden" alt="חתימת הלקוח">
+          <div id="signedAuditHash" class="hash-txt tabular"></div>
+        </div>
+        <div class="actions-bar">
+          <a id="btnSendWaConfirm" class="btn btn-wa hidden" target="_blank" rel="noopener noreferrer" style="flex: 1 1 180px;">שלח אישור לעסק</a>
+          <button type="button" id="btnDownloadPdf" class="btn btn-primary" style="flex: 1 1 140px;">הורד</button>
+          <button type="button" id="btnSharePdf" class="btn btn-secondary" style="flex: 1 1 120px;">שתף</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Share privacy warning & desktop fallback modal -->
+  <div id="shareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-card">
+      <h2 id="shareModalTitle" class="modal-title">שיתוף המסמך החתום</h2>
+      <p id="shareWarnText" class="modal-text">המסמך כולל פרטים אישיים. יש לוודא שהשיתוף מיועד לגורם מורשה בלבד.</p>
+
+      <div id="shareNativeActions" class="actions-bar" style="margin-top: 0;">
+        <button type="button" id="btnProceedShare" class="btn btn-primary" style="flex: 2 1 160px;">המשך לשיתוף קובץ PDF</button>
+        <button type="button" id="btnCloseShareModal" class="btn btn-secondary" style="flex: 1 1 100px;">ביטול</button>
+      </div>
+
+      <div id="shareFallbackBox" class="hidden">
+        <p class="modal-text">במכשיר זה אין שיתוף קובץ ישיר. לשליחת הקובץ עצמו יש ללחוץ "הורד" ולצרף אותו.</p>
+        <div class="share-grid">
+          <a id="btnShareWa" class="btn btn-wa btn-sm" target="_blank" rel="noopener noreferrer">וואטסאפ</a>
+          <a id="btnShareFb" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">פייסבוק (הטקסט יועתק)</a>
+          <a id="btnShareMail" class="btn btn-secondary btn-sm">אימייל</a>
+          <button type="button" id="btnShareCopy" class="btn btn-secondary btn-sm">העתק טקסט</button>
+        </div>
+        <button type="button" id="btnCloseShareFallback" class="btn btn-secondary" style="width: 100%;">סגור</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyZyjYFy5ly8w_X3zxHLvmBlZNitPZrQ_JRXN4K4SODAUB3WEO4aoi-IJSJ165TAYzlrQ/exec';
+
+    (function () {
+      'use strict';
+
+      var state = {
+        token: '',
+        doc: null,
+        hasDrawn: false,
+        drawing: false,
+        resendTimer: null,
+        resendLeft: 0,
+        otpSending: false,
+        otpVerified: false,
+        otpVerifiedCode: '',
+        otpVerifying: false,
+        submittingSign: false,
+        submittingChange: false,
+        viewMode: 'mobile',
+        zoom: 1,
+        pdfBusy: false
+      };
+
+      var els = {
+        errBanner: document.getElementById('errBanner'),
+        errBannerText: document.getElementById('errBannerText'),
+        btnCloseErr: document.getElementById('btnCloseErr'),
+        statusBanner: document.getElementById('statusBanner'),
+        statusBannerText: document.getElementById('statusBannerText'),
+        btnCloseStatus: document.getElementById('btnCloseStatus'),
+        skeletonView: document.getElementById('skeletonView'),
+        docContent: document.getElementById('docContent'),
+        viewBar: document.getElementById('viewBar'),
+        btnModeMobile: document.getElementById('btnModeMobile'),
+        btnModeA4: document.getElementById('btnModeA4'),
+        zoomControls: document.getElementById('zoomControls'),
+        btnZoomOut: document.getElementById('btnZoomOut'),
+        zoomValue: document.getElementById('zoomValue'),
+        btnZoomIn: document.getElementById('btnZoomIn'),
+        a4Viewport: document.getElementById('a4Viewport'),
+        a4ScaleBox: document.getElementById('a4ScaleBox'),
+        quoteDoc: document.getElementById('quoteDoc'),
+        headerCard: document.getElementById('headerCard'),
+        quoteBodyCard: document.getElementById('quoteBodyCard'),
+        viewOnlySection: document.getElementById('viewOnlySection'),
+        btnViewDownload: document.getElementById('btnViewDownload'),
+        ctaSection: document.getElementById('ctaSection'),
+        btnStartSign: document.getElementById('btnStartSign'),
+        btnOpenChange: document.getElementById('btnOpenChange'),
+        changeSection: document.getElementById('changeSection'),
+        changeTextInput: document.getElementById('changeTextInput'),
+        errChangeText: document.getElementById('errChangeText'),
+        btnSubmitChange: document.getElementById('btnSubmitChange'),
+        btnCancelChange: document.getElementById('btnCancelChange'),
+        signFormSection: document.getElementById('signFormSection'),
+        otpBox: document.getElementById('otpBox'),
+        otpInfoText: document.getElementById('otpInfoText'),
+        otpCodeInput: document.getElementById('otpCodeInput'),
+        otpStatusText: document.getElementById('otpStatusText'),
+        errOtpCode: document.getElementById('errOtpCode'),
+        btnResendOtp: document.getElementById('btnResendOtp'),
+        signerNameInput: document.getElementById('signerNameInput'),
+        errSignerName: document.getElementById('errSignerName'),
+        signerIdInput: document.getElementById('signerIdInput'),
+        errSignerId: document.getElementById('errSignerId'),
+        termsCheckRow: document.getElementById('termsCheckRow'),
+        chkAcceptTerms: document.getElementById('chkAcceptTerms'),
+        errAcceptTerms: document.getElementById('errAcceptTerms'),
+        cancelPolicyField: document.getElementById('cancelPolicyField'),
+        cancelPolicyCheckRow: document.getElementById('cancelPolicyCheckRow'),
+        chkAcceptCancelPolicy: document.getElementById('chkAcceptCancelPolicy'),
+        errAcceptCancel: document.getElementById('errAcceptCancel'),
+        sigPadWrap: document.getElementById('sigPadWrap'),
+        sigCanvas: document.getElementById('sigCanvas'),
+        btnClearSig: document.getElementById('btnClearSig'),
+        errSigPad: document.getElementById('errSigPad'),
+        btnConfirmSign: document.getElementById('btnConfirmSign'),
+        btnBackFromSign: document.getElementById('btnBackFromSign'),
+        signedSection: document.getElementById('signedSection'),
+        signedHeading: document.getElementById('signedHeading'),
+        signedAuditMeta: document.getElementById('signedAuditMeta'),
+        signedAuditImg: document.getElementById('signedAuditImg'),
+        signedAuditHash: document.getElementById('signedAuditHash'),
+        btnSendWaConfirm: document.getElementById('btnSendWaConfirm'),
+        btnDownloadPdf: document.getElementById('btnDownloadPdf'),
+        btnSharePdf: document.getElementById('btnSharePdf'),
+        shareModal: document.getElementById('shareModal'),
+        shareModalTitle: document.getElementById('shareModalTitle'),
+        shareWarnText: document.getElementById('shareWarnText'),
+        shareNativeActions: document.getElementById('shareNativeActions'),
+        btnProceedShare: document.getElementById('btnProceedShare'),
+        btnCloseShareModal: document.getElementById('btnCloseShareModal'),
+        shareFallbackBox: document.getElementById('shareFallbackBox'),
+        btnShareWa: document.getElementById('btnShareWa'),
+        btnShareFb: document.getElementById('btnShareFb'),
+        btnShareMail: document.getElementById('btnShareMail'),
+        btnShareCopy: document.getElementById('btnShareCopy'),
+        btnCloseShareFallback: document.getElementById('btnCloseShareFallback')
+      };
+
+      function clearNode(node) {
+        while (node && node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      function el(tag, cls, txt) {
+        var node = document.createElement(tag);
+        if (cls) { node.className = cls; }
+        if (txt !== undefined && txt !== null) { node.textContent = String(txt); }
+        return node;
+      }
+
+      function showError(msg) {
+        els.errBannerText.textContent = msg || 'אירעה שגיאה.';
+        els.errBanner.classList.remove('hidden');
+      }
+
+      function hideError() {
+        els.errBanner.classList.add('hidden');
+      }
+
+      function showStatus(msg, type) {
+        els.statusBanner.className = 'alert ' + (type === 'error' ? 'alert-error' : (type === 'ok' ? 'alert-ok' : 'alert-warn'));
+        els.statusBannerText.textContent = msg || '';
+        els.statusBanner.classList.remove('hidden');
+      }
+
+      function hideStatus() {
+        els.statusBanner.classList.add('hidden');
+      }
+
+      function setFieldError(targetEl, errEl, msg) {
+        if (targetEl) { targetEl.classList.add('is-invalid'); }
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.classList.remove('hidden');
+        }
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (typeof targetEl.focus === 'function') {
+            try { targetEl.focus({ preventScroll: true }); } catch (e) { targetEl.focus(); }
+          }
+        }
+      }
+
+      function clearFieldError(targetEl, errEl) {
+        if (targetEl) { targetEl.classList.remove('is-invalid'); }
+        if (errEl) {
+          errEl.textContent = '';
+          errEl.classList.add('hidden');
+        }
+      }
+
+      function clearAllSignFieldErrors() {
+        clearFieldError(els.otpCodeInput, els.errOtpCode);
+        clearFieldError(els.signerNameInput, els.errSignerName);
+        clearFieldError(els.signerIdInput, els.errSignerId);
+        clearFieldError(els.termsCheckRow, els.errAcceptTerms);
+        clearFieldError(els.cancelPolicyCheckRow, els.errAcceptCancel);
+        clearFieldError(els.sigPadWrap, els.errSigPad);
+      }
+
+      function extractTokenFromHash() {
+        var hash = window.location.hash || '';
+        if (hash.charAt(0) === '#') { hash = hash.slice(1); }
+        if (!hash) { return ''; }
+        var parts = hash.split('&');
+        for (var i = 0; i < parts.length; i++) {
+          var kv = parts[i].split('=');
+          if (kv[0] === 't' && kv[1]) {
+            var val = decodeURIComponent(kv[1]).trim();
+            if (/^[A-Za-z0-9_-]{16,128}$/.test(val)) {
+              return val;
+            }
+          }
+        }
+        return '';
+      }
+
+      function callApi(payload) {
+        if (!API_URL || API_URL === 'PASTE_API_URL_HERE') {
+          return Promise.reject(new Error('כתובת השרת עדיין לא הוגדרה בדף.'));
+        }
+        return fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          redirect: 'follow',
+          referrerPolicy: 'no-referrer'
+        }).then(function (res) {
+          if (!res.ok) {
+            throw new Error('שגיאת תקשורת מול השרת.');
+          }
+          return res.text();
+        }).then(function (txt) {
+          var data;
+          try {
+            data = JSON.parse(txt);
+          } catch (e) {
+            throw new Error('התקבלה תשובה לא תקינה מהשרת.');
+          }
+          if (!data || data.ok !== true) {
+            throw new Error((data && data.error) ? data.error : 'הפעולה נכשלה.');
+          }
+          return data;
+        });
+      }
+
+      function fmtMoney(n) {
+        var num = Number(n) || 0;
+        return num.toLocaleString('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₪';
+      }
+
+      function fmtDate(ymd) {
+        var s = String(ymd || '').trim();
+        if (s.length >= 10 && s.charAt(4) === '-' && s.charAt(7) === '-') {
+          var p = s.slice(0, 10).split('-');
+          var rest = s.length > 10 ? s.slice(10) : '';
+          return p[2] + '/' + p[1] + '/' + p[0] + rest;
+        }
+        return s;
+      }
+
+      function isValidIsraeliId(rawId) {
+        var digits = String(rawId || '').replace(/\D/g, '');
+        if (digits.length < 5 || digits.length > 9 || /^0+$/.test(digits)) {
+          return false;
+        }
+        var padded = ('000000000' + digits).slice(-9);
+        var sum = 0;
+        for (var i = 0; i < 9; i++) {
+          var step = parseInt(padded.charAt(i), 10) * ((i % 2) + 1);
+          if (step > 9) { step -= 9; }
+          sum += step;
+        }
+        return sum % 10 === 0;
+      }
+
+      function normalizeIsraelWaPhone(phone) {
+        var d = String(phone || '').replace(/\D/g, '');
+        if (!d) { return ''; }
+        if (d.indexOf('00') === 0) {
+          d = d.slice(2);
+        }
+        if (d.indexOf('9720') === 0) {
+          d = '972' + d.slice(4);
+        } else if (d.indexOf('972') === 0) {
+          d = d;
+        } else if (d.indexOf('0') === 0) {
+          d = '972' + d.slice(1);
+        } else if (d.length === 9 && d.charAt(0) === '5') {
+          d = '972' + d;
+        } else if (d.length === 8 && /^[23489]/.test(d)) {
+          d = '972' + d;
+        }
+        return d;
+      }
+
+      function verifyMethodLabel(m) {
+        if (m === 'email') { return 'קוד חד-פעמי במייל'; }
+        if (m === 'sms') { return 'קוד ב-SMS'; }
+        return 'ללא קוד אימות';
+      }
+
+      function applyViewMode(mode) {
+        state.viewMode = mode === 'a4' ? 'a4' : 'mobile';
+        var isA4 = state.viewMode === 'a4';
+        els.btnModeMobile.setAttribute('aria-pressed', isA4 ? 'false' : 'true');
+        els.btnModeA4.setAttribute('aria-pressed', isA4 ? 'true' : 'false');
+        els.a4Viewport.classList.toggle('is-a4', isA4);
+        els.zoomControls.classList.toggle('hidden', !isA4);
+
+        if (isA4) {
+          var avail = Math.max(280, els.a4Viewport.clientWidth - 28);
+          var fitScale = Math.min(1, Math.max(0.4, Math.round((avail / 794) * 100) / 100));
+          state.zoom = fitScale;
+          applyA4Zoom();
+        } else {
+          els.a4ScaleBox.style.zoom = '';
+        }
+      }
+
+      function applyA4Zoom() {
+        var z = Math.max(0.4, Math.min(1.8, Math.round(state.zoom * 100) / 100));
+        state.zoom = z;
+        els.a4ScaleBox.style.zoom = String(z);
+        els.zoomValue.textContent = Math.round(z * 100) + '%';
+      }
+
+      function applyQuoteStyle(snap) {
+        var styleName = (snap && typeof snap.style === 'string') ? snap.style.trim().toLowerCase() : 'classic';
+        if (styleName !== 'modern' && styleName !== 'dark' && styleName !== 'clean') {
+          styleName = 'classic';
+        }
+        els.quoteDoc.className = 'quote-doc style-' + styleName;
+        if (snap && snap.brandColor && /^#[0-9A-Fa-f]{6}$/.test(snap.brandColor)) {
+          document.documentElement.style.setProperty('--primary', snap.brandColor);
+        }
+      }
+
+      function renderDocument(doc) {
+        state.doc = doc;
+        els.skeletonView.classList.add('hidden');
+        els.docContent.classList.remove('hidden');
+
+        var snap = doc.snapshot || {};
+        var isSigned = doc.status === 'נחתם';
+        var isViewOnly = doc.verifyMethod === 'view' || doc.status === 'לצפייה';
+
+        applyQuoteStyle(snap);
+
+        // Header
+        clearNode(els.headerCard);
+        var left = el('div');
+        left.appendChild(el('h1', 'biz-name', snap.businessName || doc.businessName || 'העסק'));
+        var bizLine = [
+          snap.businessType,
+          snap.businessId ? 'עוסק/ח.פ. ' + snap.businessId : '',
+          snap.businessPhone,
+          snap.businessEmail
+        ].filter(Boolean).join(' | ');
+        if (bizLine) { left.appendChild(el('div', 'biz-meta', bizLine)); }
+        if (snap.businessAddress) { left.appendChild(el('div', 'biz-meta', snap.businessAddress)); }
+        els.headerCard.appendChild(left);
+
+        var right = el('div', 'header-side');
+        right.appendChild(el('span', 'doc-badge', 'הצעת מחיר ' + (snap.quoteNumber || doc.quoteNumber || '')));
+        if (isSigned) {
+          right.appendChild(el('span', 'signed-pill tabular', 'נחתם בתאריך ' + fmtDate(doc.signedAt)));
+        } else if (snap.validUntil) {
+          right.appendChild(el('div', 'valid-pill tabular', 'בתוקף עד: ' + fmtDate(snap.validUntil)));
+        }
+        els.headerCard.appendChild(right);
+
+        // Quote body
+        clearNode(els.quoteBodyCard);
+        var infoGrid = el('div', 'info-grid');
+        var cBox = el('div', 'info-box');
+        cBox.appendChild(el('div', 'info-box-title', 'לכבוד'));
+        cBox.appendChild(el('div', '', snap.customerName || ''));
+        if (snap.customerPhone) { cBox.appendChild(el('div', 'tabular', 'טלפון: ' + snap.customerPhone)); }
+        infoGrid.appendChild(cBox);
+
+        var eBox = el('div', 'info-box');
+        eBox.appendChild(el('div', 'info-box-title', 'פרטי האירוע'));
+        if (snap.eventType) { eBox.appendChild(el('div', '', 'סוג: ' + snap.eventType)); }
+        if (snap.eventDate) { eBox.appendChild(el('div', 'tabular', 'תאריך: ' + fmtDate(snap.eventDate))); }
+        if (snap.eventAddress) { eBox.appendChild(el('div', '', 'מיקום: ' + snap.eventAddress)); }
+        infoGrid.appendChild(eBox);
+        els.quoteBodyCard.appendChild(infoGrid);
+
+        // Items table
+        var tblWrap = el('div', 'tbl-wrap');
+        var tbl = el('table', 'q-table');
+        var thead = el('thead');
+        var hr = el('tr');
+        var heads = ['#', 'תיאור', 'יחידה', 'כמות', 'מחיר', 'סה"כ'];
+        for (var h = 0; h < heads.length; h++) {
+          hr.appendChild(el('th', '', heads[h]));
+        }
+        thead.appendChild(hr);
+        tbl.appendChild(thead);
+
+        var tbody = el('tbody');
+        var lines = Array.isArray(snap.lines) ? snap.lines : [];
+        for (var i = 0; i < lines.length; i++) {
+          var ln = lines[i] || {};
+          var excluded = !!(ln.optional && !ln.included);
+          var tr = el('tr', excluded ? 'opt-excluded' : '');
+          tr.appendChild(el('td', 'tabular', String(i + 1)));
+          var tdDesc = el('td');
+          var optSuffix = ln.optional ? (ln.included ? ' (אופציונלי, כלול)' : ' (אופציונלי, לא כלול)') : '';
+          tdDesc.appendChild(el('div', '', (ln.name || '') + optSuffix));
+          if (ln.desc) { tdDesc.appendChild(el('div', 'line-desc', ln.desc)); }
+          tr.appendChild(tdDesc);
+          tr.appendChild(el('td', '', ln.unit || 'יחידה'));
+          tr.appendChild(el('td', 'tabular', String(ln.qty || 0)));
+          tr.appendChild(el('td', 'tabular', fmtMoney(ln.price)));
+          var sum = Math.round(((Number(ln.qty) || 0) * (Number(ln.price) || 0)) * 100) / 100;
+          tr.appendChild(el('td', 'tabular', excluded ? '(' + fmtMoney(sum) + ')' : fmtMoney(sum)));
+          tbody.appendChild(tr);
+        }
+        tbl.appendChild(tbody);
+        tblWrap.appendChild(tbl);
+        els.quoteBodyCard.appendChild(tblWrap);
+
+        // Totals
+        var totBox = el('div', 'totals-box tabular');
+        function addTot(lbl, val, isGrand) {
+          var row = el('div', isGrand ? 'tot-row tot-grand' : 'tot-row');
+          row.appendChild(el('span', '', lbl));
+          row.appendChild(el('strong', '', val));
+          totBox.appendChild(row);
+        }
+        addTot('סכום ביניים', fmtMoney(snap.subtotal), false);
+        if (Number(snap.discount) > 0) {
+          addTot('הנחה', '‎-' + fmtMoney(snap.discount), false);
+        }
+        if (!snap.isOsekPatur && snap.vatEnabled) {
+          addTot('מע"מ (' + (snap.vatRate || 0) + '%)', fmtMoney(snap.vat), false);
+        }
+        addTot('סה"כ לתשלום', fmtMoney(snap.total), true);
+        if (Number(snap.depositPercent) > 0) {
+          addTot('מקדמה (' + snap.depositPercent + '%)', fmtMoney(snap.deposit), false);
+          addTot('יתרה לתשלום', fmtMoney(snap.balance), false);
+        }
+        els.quoteBodyCard.appendChild(totBox);
+
+        if (snap.bankDetails) {
+          els.quoteBodyCard.appendChild(el('h3', 'sec-title', 'פרטי תשלום'));
+          els.quoteBodyCard.appendChild(el('div', 'pre-text', snap.bankDetails));
+        }
+        if (snap.notes) {
+          els.quoteBodyCard.appendChild(el('h3', 'sec-title', 'הערות'));
+          els.quoteBodyCard.appendChild(el('div', 'pre-text', snap.notes));
+        }
+        if (snap.terms) {
+          els.quoteBodyCard.appendChild(el('h3', 'sec-title', 'תנאים כלליים'));
+          els.quoteBodyCard.appendChild(el('div', 'pre-text', snap.terms));
+        }
+        var cancelPol = doc.cancellationPolicy || snap.cancellationPolicy || '';
+        if (cancelPol) {
+          els.quoteBodyCard.appendChild(el('h3', 'sec-title', 'מדיניות ביטול'));
+          els.quoteBodyCard.appendChild(el('div', 'pre-text', cancelPol));
+        }
+        els.cancelPolicyField.classList.toggle('hidden', !cancelPol);
+
+        // Status routing
+        els.viewOnlySection.classList.add('hidden');
+        els.ctaSection.classList.add('hidden');
+        els.changeSection.classList.add('hidden');
+        els.signFormSection.classList.add('hidden');
+        els.signedSection.classList.add('hidden');
+        hideStatus();
+
+        if (isSigned) {
+          renderSignedAudit(doc);
+        } else if (doc.status === 'בוטל') {
+          showStatus('הקישור בוטל על ידי בעל העסק ואינו זמין עוד.', 'error');
+        } else if (doc.status === 'פג תוקף') {
+          showStatus('תוקף הקישור פג. יש לבקש מבעל העסק קישור מעודכן.', 'warn');
+        } else if (isViewOnly) {
+          els.viewOnlySection.classList.remove('hidden');
+        } else {
+          if (doc.status === 'בקשת שינוי' && doc.changeRequestText) {
+            showStatus('בקשת השינוי שלך נשלחה לבעל העסק: "' + doc.changeRequestText + '". עדיין ניתן לחתום על ההצעה הנוכחית אם תרצה.', 'warn');
+          }
+          els.ctaSection.classList.remove('hidden');
+        }
+      }
+
+      function renderSignedAudit(doc) {
+        els.signedHeading.textContent = 'נחתם בתאריך ' + fmtDate(doc.signedAt);
+        clearNode(els.signedAuditMeta);
+        els.signedAuditMeta.appendChild(el('div', '', 'שם החותם: ' + (doc.signerName || '')));
+        els.signedAuditMeta.appendChild(el('div', 'tabular', 'תעודת זהות: ' + '‎' + (doc.signerIdMasked || '')));
+        els.signedAuditMeta.appendChild(el('div', 'tabular', 'תאריך ושעת חתימה: ' + fmtDate(doc.signedAt)));
+        els.signedAuditMeta.appendChild(el('div', '', 'שיטת אימות: ' + verifyMethodLabel(doc.verifyMethod)));
+
+        if (doc.signatureDataUrl && doc.signatureDataUrl.indexOf('data:image/png;base64,') === 0) {
+          els.signedAuditImg.src = doc.signatureDataUrl;
+          els.signedAuditImg.classList.remove('hidden');
+        } else {
+          els.signedAuditImg.classList.add('hidden');
+        }
+        els.signedAuditHash.textContent = 'SHA-256: ' + (doc.snapshotHash || '');
+
+        var bizPhone = doc.businessPhone || (doc.snapshot && doc.snapshot.businessPhone) || '';
+        var waNum = normalizeIsraelWaPhone(bizPhone);
+        if (waNum) {
+          var waText = 'שלום, חתמתי כעת על הצעת מחיר ' + (doc.quoteNumber || '') + ' (' + (doc.signerName || '') + ').';
+          els.btnSendWaConfirm.href = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(waText);
+          els.btnSendWaConfirm.classList.remove('hidden');
+        } else {
+          els.btnSendWaConfirm.classList.add('hidden');
+        }
+        els.signedSection.classList.remove('hidden');
+      }
+
+      function startResendCooldown(sec) {
+        state.resendLeft = Math.max(0, Number(sec) || 0);
+        if (state.resendTimer) {
+          window.clearInterval(state.resendTimer);
+          state.resendTimer = null;
+        }
+        function tick() {
+          if (state.resendLeft <= 0) {
+            if (state.resendTimer) {
+              window.clearInterval(state.resendTimer);
+              state.resendTimer = null;
+            }
+            els.btnResendOtp.disabled = false;
+            els.btnResendOtp.textContent = 'שלח קוד חדש';
+            return;
+          }
+          els.btnResendOtp.disabled = true;
+          els.btnResendOtp.textContent = 'שלח קוד חדש (' + state.resendLeft + ' שנ׳)';
+          state.resendLeft--;
+        }
+        tick();
+        if (state.resendLeft > 0) {
+          state.resendTimer = window.setInterval(tick, 1000);
+        }
+      }
+
+      function sendOtpInBackground() {
+        if (state.otpSending) { return; }
+        state.otpSending = true;
+        els.btnResendOtp.disabled = true;
+        els.btnResendOtp.textContent = 'שולח קוד...';
+        var masked = (state.doc && state.doc.maskedEmail) ? state.doc.maskedEmail : '';
+        els.otpInfoText.textContent = masked
+          ? ('שולח קוד אימות בן 6 ספרות למייל: ' + masked + '...')
+          : 'שולח קוד אימות למייל...';
+
+        callApi({ action: 'requestCode', token: state.token })
+          .then(function (res) {
+            state.otpSending = false;
+            if (res && res.required) {
+              els.otpBox.classList.remove('hidden');
+              var emailTxt = res.maskedEmail || masked;
+              els.otpInfoText.textContent = res.reused
+                ? ('קוד האימות שכבר נשלח למייל ' + emailTxt + ' עדיין בתוקף.')
+                : ('קוד אימות בן 6 ספרות נשלח למייל: ' + emailTxt);
+              startResendCooldown(res.cooldownSec || 60);
+            } else {
+              els.otpBox.classList.add('hidden');
+              els.btnResendOtp.disabled = false;
+              els.btnResendOtp.textContent = 'שלח קוד חדש';
+            }
+          })
+          .catch(function (err) {
+            state.otpSending = false;
+            els.btnResendOtp.disabled = false;
+            els.btnResendOtp.textContent = 'נסה לשלוח קוד שוב';
+            els.otpInfoText.textContent = 'לא ניתן היה לשלוח קוד כרגע.';
+            showError(err && err.message ? err.message : 'שגיאה בשליחת קוד האימות.');
+          });
+      }
+
+      function verifyOtpCodeNow(code) {
+        if (state.otpVerifying) { return; }
+        state.otpVerifying = true;
+        state.otpVerified = false;
+        state.otpVerifiedCode = '';
+        clearFieldError(els.otpCodeInput, els.errOtpCode);
+        els.otpStatusText.className = 'otp-status busy';
+        els.otpStatusText.textContent = 'מאמת קוד...';
+
+        callApi({ action: 'verifyCode', token: state.token, code: code })
+          .then(function (res) {
+            state.otpVerifying = false;
+            var current = els.otpCodeInput.value.replace(/\D/g, '');
+            if (current !== code) {
+              if (current.length === 6) { verifyOtpCodeNow(current); }
+              return;
+            }
+            if (res && res.valid === true) {
+              state.otpVerified = true;
+              state.otpVerifiedCode = code;
+              els.otpStatusText.className = 'otp-status ok';
+              els.otpStatusText.textContent = '✓ קוד אומת בהצלחה';
+              clearFieldError(els.otpCodeInput, els.errOtpCode);
+            } else {
+              state.otpVerified = false;
+              state.otpVerifiedCode = '';
+              els.otpStatusText.className = 'otp-status err';
+              els.otpStatusText.textContent = 'קוד שגוי';
+              var rem = typeof res.remainingAttempts === 'number' ? ' (נותרו ' + res.remainingAttempts + ' ניסיונות)' : '';
+              setFieldError(els.otpCodeInput, els.errOtpCode, 'קוד שגוי' + rem);
+            }
+          })
+          .catch(function (err) {
+            state.otpVerifying = false;
+            state.otpVerified = false;
+            state.otpVerifiedCode = '';
+            els.otpStatusText.className = 'otp-status err';
+            els.otpStatusText.textContent = err && err.message ? err.message : 'קוד שגוי';
+            setFieldError(els.otpCodeInput, els.errOtpCode, err && err.message ? err.message : 'קוד שגוי');
+          });
+      }
+
+      // Signature canvas
+      var sigCtx = els.sigCanvas.getContext('2d');
+
+      function setPen() {
+        sigCtx.lineWidth = 2.6;
+        sigCtx.lineCap = 'round';
+        sigCtx.lineJoin = 'round';
+        sigCtx.strokeStyle = '#0f172a';
+      }
+      setPen();
+
+      function fitSigCanvas() {
+        var w = Math.round(els.sigCanvas.clientWidth);
+        if (w > 0 && !state.hasDrawn && els.sigCanvas.width !== w) {
+          els.sigCanvas.width = w;
+          setPen();
+        }
+      }
+
+      function getCanvasPos(e) {
+        var rect = els.sigCanvas.getBoundingClientRect();
+        var scaleX = els.sigCanvas.width / rect.width;
+        var scaleY = els.sigCanvas.height / rect.height;
+        return {
+          x: (e.clientX - rect.left) * scaleX,
+          y: (e.clientY - rect.top) * scaleY
+        };
+      }
+
+      els.sigCanvas.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        fitSigCanvas();
+        state.drawing = true;
+        state.hasDrawn = true;
+        clearFieldError(els.sigPadWrap, els.errSigPad);
+        var p = getCanvasPos(e);
+        sigCtx.beginPath();
+        sigCtx.moveTo(p.x, p.y);
+        if (els.sigCanvas.setPointerCapture) {
+          try { els.sigCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      });
+
+      els.sigCanvas.addEventListener('pointermove', function (e) {
+        if (!state.drawing) { return; }
+        e.preventDefault();
+        var p = getCanvasPos(e);
+        sigCtx.lineTo(p.x, p.y);
+        sigCtx.stroke();
+      });
+
+      function stopDrawing(e) {
+        if (!state.drawing) { return; }
+        state.drawing = false;
+        if (els.sigCanvas.releasePointerCapture && e && e.pointerId !== undefined) {
+          try { els.sigCanvas.releasePointerCapture(e.pointerId); } catch (err) {}
+        }
+      }
+
+      els.sigCanvas.addEventListener('pointerup', stopDrawing);
+      els.sigCanvas.addEventListener('pointercancel', stopDrawing);
+
+      els.btnClearSig.addEventListener('click', function () {
+        sigCtx.clearRect(0, 0, els.sigCanvas.width, els.sigCanvas.height);
+        state.hasDrawn = false;
+      });
+
+      function exportSmallPng() {
+        var tmp = document.createElement('canvas');
+        tmp.width = 360;
+        tmp.height = 120;
+        var tctx = tmp.getContext('2d');
+        var k = Math.min(tmp.width / els.sigCanvas.width, tmp.height / els.sigCanvas.height);
+        var dw = els.sigCanvas.width * k;
+        var dh = els.sigCanvas.height * k;
+        tctx.drawImage(els.sigCanvas, (tmp.width - dw) / 2, (tmp.height - dh) / 2, dw, dh);
+        return tmp.toDataURL('image/png');
+      }
+
+      // Zero-library Canvas -> PDF 1.4 generator
+      function loadImageFromDataUrl(dataUrl) {
+        return new Promise(function (resolve) {
+          if (!dataUrl || dataUrl.indexOf('data:image/') !== 0) {
+            resolve(null);
+            return;
+          }
+          var img = new Image();
+          img.onload = function () { resolve(img); };
+          img.onerror = function () { resolve(null); };
+          img.src = dataUrl;
+        });
+      }
+
+      function wrapRtlLines(ctx, text, maxWidth) {
+        var paragraphs = String(text || '').split('\n');
+        var out = [];
+        for (var p = 0; p < paragraphs.length; p++) {
+          var words = paragraphs[p].split(' ');
+          var line = '';
+          for (var w = 0; w < words.length; w++) {
+            var test = line ? (line + ' ' + words[w]) : words[w];
+            if (ctx.measureText(test).width > maxWidth && line) {
+              out.push(line);
+              line = words[w];
+            } else {
+              line = test;
+            }
+          }
+          out.push(line);
+        }
+        return out;
+      }
+
+      function buildPdfFromJpegPages(jpegDataUrls) {
+        var enc = new TextEncoder();
+        var chunks = [];
+        var offsets = [0];
+        var pos = 0;
+
+        function pushBytes(u8) {
+          chunks.push(u8);
+          pos += u8.length;
+        }
+        function pushStr(str) {
+          pushBytes(enc.encode(str));
+        }
+        function startObj(num) {
+          offsets[num] = pos;
+          pushStr(num + ' 0 obj\n');
+        }
+        function endObj() {
+          pushStr('\nendobj\n');
+        }
+
+        function base64ToU8(b64) {
+          var bin = window.atob(b64);
+          var u8 = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) {
+            u8[i] = bin.charCodeAt(i);
+          }
+          return u8;
+        }
+
+        var pageCount = jpegDataUrls.length;
+        var pageIds = [];
+        var nextId = 3;
+        var pagesMeta = [];
+
+        for (var i = 0; i < pageCount; i++) {
+          var imgId = nextId++;
+          var contentId = nextId++;
+          var pageId = nextId++;
+          pageIds.push(pageId);
+          var rawB64 = jpegDataUrls[i].slice(jpegDataUrls[i].indexOf(',') + 1);
+          pagesMeta.push({
+            imgId: imgId,
+            contentId: contentId,
+            pageId: pageId,
+            bytes: base64ToU8(rawB64)
+          });
+        }
+
+        pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+
+        startObj(1);
+        pushStr('<< /Type /Catalog /Pages 2 0 R >>');
+        endObj();
+
+        startObj(2);
+        var kidsStr = pageIds.map(function (id) { return id + ' 0 R'; }).join(' ');
+        pushStr('<< /Type /Pages /Kids [' + kidsStr + '] /Count ' + pageCount + ' >>');
+        endObj();
+
+        var pageW = 595.28;
+        var pageH = 841.89;
+
+        for (var j = 0; j < pagesMeta.length; j++) {
+          var pm = pagesMeta[j];
+          startObj(pm.imgId);
+          pushStr('<< /Type /XObject /Subtype /Image /Width 1240 /Height 1754 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + pm.bytes.length + ' >>\nstream\n');
+          pushBytes(pm.bytes);
+          pushStr('\nendstream');
+          endObj();
+
+          var streamCmd = 'q\n' + pageW.toFixed(2) + ' 0 0 ' + pageH.toFixed(2) + ' 0 0 cm\n/Im0 Do\nQ\n';
+          var streamBytes = enc.encode(streamCmd);
+          startObj(pm.contentId);
+          pushStr('<< /Length ' + streamBytes.length + ' >>\nstream\n');
+          pushBytes(streamBytes);
+          pushStr('endstream');
+          endObj();
+
+          startObj(pm.pageId);
+          pushStr('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageW.toFixed(2) + ' ' + pageH.toFixed(2) + '] /Resources << /XObject << /Im0 ' + pm.imgId + ' 0 R >> >> /Contents ' + pm.contentId + ' 0 R >>');
+          endObj();
+        }
+
+        var xrefPos = pos;
+        var totalObjs = nextId;
+        pushStr('xref\n0 ' + totalObjs + '\n0000000000 65535 f \n');
+        for (var k = 1; k < totalObjs; k++) {
+          var offStr = ('0000000000' + (offsets[k] || 0)).slice(-10);
+          pushStr(offStr + ' 00000 n \n');
+        }
+        pushStr('trailer\n<< /Size ' + totalObjs + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF');
+
+        return new Blob(chunks, { type: 'application/pdf' });
+      }
+
+      function generateDocumentPdfBlob(doc) {
+        return loadImageFromDataUrl(doc.signatureDataUrl || '').then(function (sigImg) {
+          var W = 1240;
+          var H = 1754;
+          var M = 76;
+          var contentW = W - M * 2;
+          var snap = doc.snapshot || {};
+          var primary = (snap.brandColor && /^#[0-9A-Fa-f]{6}$/.test(snap.brandColor)) ? snap.brandColor : '#2563eb';
+          var isSigned = doc.status === 'נחתם';
+          var fontFam = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+
+          var pages = [];
+          var canvas, ctx, y;
+
+          function newPage() {
+            canvas = document.createElement('canvas');
+            canvas.width = W;
+            canvas.height = H;
+            ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+            ctx.direction = 'rtl';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'top';
+            pages.push(canvas);
+            y = M;
+          }
+
+          function ensureSpace(h) {
+            if (y + h > H - M) {
+              newPage();
+            }
+          }
+
+          newPage();
+
+          // Top bar
+          ctx.fillStyle = primary;
+          ctx.fillRect(0, 0, W, 18);
+          y = 54;
+
+          // Business header
+          ctx.fillStyle = primary;
+          ctx.font = 'bold 40px ' + fontFam;
+          ctx.fillText(snap.businessName || doc.businessName || 'העסק', W - M, y);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 26px ' + fontFam;
+          ctx.textAlign = 'left';
+          ctx.fillText('הצעת מחיר ' + (snap.quoteNumber || doc.quoteNumber || ''), M, y + 6);
+          if (isSigned) {
+            ctx.fillStyle = '#15803d';
+            ctx.font = 'bold 22px ' + fontFam;
+            ctx.fillText('נחתם בתאריך ' + fmtDate(doc.signedAt), M, y + 42);
+          } else if (snap.validUntil) {
+            ctx.fillStyle = '#475569';
+            ctx.font = '20px ' + fontFam;
+            ctx.fillText('בתוקף עד: ' + fmtDate(snap.validUntil), M, y + 42);
+          }
+          ctx.textAlign = 'right';
+          y += 54;
+
+          var bizMeta = [snap.businessType, snap.businessId ? 'עוסק/ח.פ. ' + snap.businessId : '', snap.businessPhone, snap.businessEmail].filter(Boolean).join(' | ');
+          ctx.fillStyle = '#475569';
+          ctx.font = '20px ' + fontFam;
+          if (bizMeta) {
+            ctx.fillText(bizMeta, W - M, y);
+            y += 28;
+          }
+          if (snap.businessAddress) {
+            ctx.fillText(snap.businessAddress, W - M, y);
+            y += 28;
+          }
+
+          y += 14;
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(M, y);
+          ctx.lineTo(W - M, y);
+          ctx.stroke();
+          y += 24;
+
+          // Customer & Event info
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(M, y, contentW, 118);
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.strokeRect(M, y, contentW, 118);
+
+          ctx.fillStyle = primary;
+          ctx.font = 'bold 21px ' + fontFam;
+          ctx.fillText('לכבוד', W - M - 18, y + 14);
+          ctx.fillText('פרטי האירוע', W / 2 - 18, y + 14);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '21px ' + fontFam;
+          ctx.fillText(snap.customerName || '', W - M - 18, y + 44);
+          if (snap.customerPhone) {
+            ctx.fillText('טלפון: ' + snap.customerPhone, W - M - 18, y + 74);
+          }
+          var evLine1 = [snap.eventType, snap.eventDate ? fmtDate(snap.eventDate) : ''].filter(Boolean).join(' | ');
+          ctx.fillText(evLine1, W / 2 - 18, y + 44);
+          if (snap.eventAddress) {
+            ctx.fillText(snap.eventAddress, W / 2 - 18, y + 74);
+          }
+          y += 142;
+
+          // Items table header
+          function drawTableHeader() {
+            ctx.fillStyle = primary;
+            ctx.fillRect(M, y, contentW, 44);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 20px ' + fontFam;
+            ctx.fillText('#', W - M - 14, y + 11);
+            ctx.fillText('תיאור', W - M - 64, y + 11);
+            ctx.fillText('יחידה', M + 480, y + 11);
+            ctx.fillText('כמות', M + 388, y + 11);
+            ctx.fillText('מחיר', M + 300, y + 11);
+            ctx.fillText('סה"כ', M + 140, y + 11);
+            y += 44;
+          }
+
+          ensureSpace(90);
+          drawTableHeader();
+
+          var lines = Array.isArray(snap.lines) ? snap.lines : [];
+          for (var i = 0; i < lines.length; i++) {
+            var ln = lines[i] || {};
+            var excluded = !!(ln.optional && !ln.included);
+            var title = (ln.name || '') + (ln.optional ? (ln.included ? ' (אופציונלי, כלול)' : ' (אופציונלי, לא כלול)') : '');
+            ctx.font = '20px ' + fontFam;
+            var titleLines = wrapRtlLines(ctx, title, 520);
+            var descLines = ln.desc ? wrapRtlLines(ctx, ln.desc, 520) : [];
+            var rowH = Math.max(44, (titleLines.length * 26) + (descLines.length * 22) + 18);
+
+            if (y + rowH > H - M) {
+              newPage();
+              drawTableHeader();
+            }
+
+            ctx.fillStyle = excluded ? '#64748b' : '#0f172a';
+            ctx.font = '20px ' + fontFam;
+            ctx.fillText(String(i + 1), W - M - 14, y + 10);
+            for (var tl = 0; tl < titleLines.length; tl++) {
+              ctx.fillText(titleLines[tl], W - M - 64, y + 10 + tl * 26);
+            }
+            if (descLines.length) {
+              ctx.fillStyle = '#475569';
+              ctx.font = '18px ' + fontFam;
+              for (var dl = 0; dl < descLines.length; dl++) {
+                ctx.fillText(descLines[dl], W - M - 64, y + 10 + titleLines.length * 26 + dl * 22);
+              }
+            }
+
+            ctx.fillStyle = excluded ? '#64748b' : '#0f172a';
+            ctx.font = '20px ' + fontFam;
+            ctx.fillText(ln.unit || 'יחידה', M + 480, y + 10);
+            ctx.fillText(String(ln.qty || 0), M + 388, y + 10);
+            ctx.fillText(fmtMoney(ln.price), M + 300, y + 10);
+            var sum = Math.round(((Number(ln.qty) || 0) * (Number(ln.price) || 0)) * 100) / 100;
+            ctx.fillText(excluded ? '(' + fmtMoney(sum) + ')' : fmtMoney(sum), M + 140, y + 10);
+
+            y += rowH;
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(M, y);
+            ctx.lineTo(W - M, y);
+            ctx.stroke();
+          }
+
+          y += 22;
+
+          // Totals
+          var totRows = [{ label: 'סכום ביניים', val: fmtMoney(snap.subtotal), grand: false }];
+          if (Number(snap.discount) > 0) {
+            totRows.push({ label: 'הנחה', val: '‎-' + fmtMoney(snap.discount), grand: false });
+          }
+          if (!snap.isOsekPatur && snap.vatEnabled) {
+            totRows.push({ label: 'מע"מ (' + (snap.vatRate || 0) + '%)', val: fmtMoney(snap.vat), grand: false });
+          }
+          totRows.push({ label: 'סה"כ לתשלום', val: fmtMoney(snap.total), grand: true });
+          if (Number(snap.depositPercent) > 0) {
+            totRows.push({ label: 'מקדמה (' + snap.depositPercent + '%)', val: fmtMoney(snap.deposit), grand: false });
+            totRows.push({ label: 'יתרה לתשלום', val: fmtMoney(snap.balance), grand: false });
+          }
+
+          ensureSpace(totRows.length * 42 + 24);
+          for (var t = 0; t < totRows.length; t++) {
+            var tr = totRows[t];
+            if (tr.grand) {
+              ctx.fillStyle = primary;
+              ctx.fillRect(M, y, contentW, 46);
+              ctx.fillStyle = '#ffffff';
+              ctx.font = 'bold 24px ' + fontFam;
+              ctx.fillText(tr.label, W - M - 16, y + 10);
+              ctx.textAlign = 'left';
+              ctx.fillText(tr.val, M + 16, y + 10);
+              ctx.textAlign = 'right';
+              y += 54;
+            } else {
+              ctx.fillStyle = '#0f172a';
+              ctx.font = '21px ' + fontFam;
+              ctx.fillText(tr.label, W - M - 16, y + 6);
+              ctx.textAlign = 'left';
+              ctx.font = 'bold 21px ' + fontFam;
+              ctx.fillText(tr.val, M + 16, y + 6);
+              ctx.textAlign = 'right';
+              y += 36;
+            }
+          }
+
+          y += 14;
+
+          function drawTextSection(title, body) {
+            if (!body) { return; }
+            ctx.font = '20px ' + fontFam;
+            var wrapped = wrapRtlLines(ctx, body, contentW - 28);
+            ensureSpace(56);
+            ctx.fillStyle = primary;
+            ctx.font = 'bold 22px ' + fontFam;
+            ctx.fillText(title, W - M, y);
+            y += 32;
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '20px ' + fontFam;
+            for (var wl = 0; wl < wrapped.length; wl++) {
+              if (y + 28 > H - M) {
+                newPage();
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '20px ' + fontFam;
+              }
+              ctx.fillText(wrapped[wl], W - M - 12, y);
+              y += 27;
+            }
+            y += 14;
+          }
+
+          drawTextSection('פרטי תשלום', snap.bankDetails);
+          drawTextSection('הערות', snap.notes);
+          drawTextSection('תנאים כלליים', snap.terms);
+          drawTextSection('מדיניות ביטול', doc.cancellationPolicy || snap.cancellationPolicy || '');
+
+          if (isSigned) {
+            var boxH = sigImg ? 320 : 210;
+            ensureSpace(boxH + 20);
+            ctx.fillStyle = '#f0fdf4';
+            ctx.fillRect(M, y, contentW, boxH);
+            ctx.strokeStyle = '#86efac';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(M, y, contentW, boxH);
+
+            ctx.fillStyle = '#15803d';
+            ctx.font = 'bold 24px ' + fontFam;
+            ctx.fillText('אישור חתימה אלקטרונית — נחתם בתאריך ' + fmtDate(doc.signedAt), W - M - 18, y + 16);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '20px ' + fontFam;
+            ctx.fillText('שם החותם: ' + (doc.signerName || ''), W - M - 18, y + 54);
+            ctx.fillText('תעודת זהות: ' + '‎' + (doc.signerIdMasked || ''), W - M - 18, y + 84);
+            ctx.fillText('שיטת אימות: ' + verifyMethodLabel(doc.verifyMethod), W - M - 18, y + 114);
+
+            if (sigImg) {
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(W - M - 318, y + 148, 300, 104);
+              ctx.strokeStyle = '#cbd5e1';
+              ctx.strokeRect(W - M - 318, y + 148, 300, 104);
+              ctx.drawImage(sigImg, W - M - 310, y + 154, 284, 92);
+            }
+
+            ctx.fillStyle = '#475569';
+            ctx.font = '16px ' + fontFam;
+            ctx.textAlign = 'left';
+            ctx.direction = 'ltr';
+            ctx.fillText('SHA-256: ' + (doc.snapshotHash || ''), M + 18, y + boxH - 34);
+            ctx.direction = 'rtl';
+            ctx.textAlign = 'right';
+          }
+
+          var jpegs = pages.map(function (c) { return c.toDataURL('image/jpeg', 0.92); });
+          return buildPdfFromJpegPages(jpegs);
+        });
+      }
+
+      function getPdfFileName() {
+        var qNum = (state.doc && state.doc.quoteNumber) ? state.doc.quoteNumber.replace(/[^\w\u0590-\u05FF-]+/g, '_') : 'document';
+        return 'quote_' + qNum + '.pdf';
+      }
+
+      function triggerPdfDownload(btn) {
+        if (!state.doc || state.pdfBusy) { return; }
+        state.pdfBusy = true;
+        var origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'מכין PDF...';
+
+        generateDocumentPdfBlob(state.doc)
+          .then(function (blob) {
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = getPdfFileName();
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+          })
+          .catch(function () {
+            showError('לא ניתן היה ליצור את קובץ ה-PDF.');
+          })
+          .finally(function () {
+            state.pdfBusy = false;
+            btn.disabled = false;
+            btn.textContent = origText;
+          });
+      }
+
+      function buildShareSummaryText() {
+        var doc = state.doc || {};
+        var snap = doc.snapshot || {};
+        var biz = snap.businessName || doc.businessName || 'העסק';
+        var qNum = snap.quoteNumber || doc.quoteNumber || '';
+        return 'אישור חתימה על הצעת מחיר ' + qNum + ' מאת ' + biz + ' (נחתם בתאריך ' + fmtDate(doc.signedAt) + ').';
+      }
+
+      var shareFile = null;
+
+      function openShareModal() {
+        if (!state.doc) { return; }
+        els.shareNativeActions.classList.remove('hidden');
+        els.shareFallbackBox.classList.add('hidden');
+        els.shareModal.classList.remove('hidden');
+        shareFile = null;
+        els.btnProceedShare.disabled = true;
+        els.btnProceedShare.textContent = 'מכין קובץ...';
+        generateDocumentPdfBlob(state.doc)
+          .then(function (blob) {
+            shareFile = new File([blob], getPdfFileName(), { type: 'application/pdf' });
+          })
+          .catch(function () {
+            shareFile = null;
+          })
+          .finally(function () {
+            els.btnProceedShare.disabled = false;
+            els.btnProceedShare.textContent = 'המשך לשיתוף קובץ PDF';
+            els.btnProceedShare.focus();
+          });
+      }
+
+      function closeShareModal() {
+        els.shareModal.classList.add('hidden');
+      }
+
+      function showDesktopShareFallback() {
+        var txt = buildShareSummaryText();
+        var encTxt = encodeURIComponent(txt);
+        els.btnShareWa.href = 'https://wa.me/?text=' + encTxt;
+        els.btnShareFb.href = 'https://www.facebook.com/';
+        els.btnShareMail.href = 'mailto:?subject=' + encodeURIComponent('אישור חתימה על הצעת מחיר') + '&body=' + encTxt;
+        els.shareNativeActions.classList.add('hidden');
+        els.shareFallbackBox.classList.remove('hidden');
+      }
+
+      // Event listeners
+      els.btnCloseErr.addEventListener('click', hideError);
+      els.btnCloseStatus.addEventListener('click', hideStatus);
+
+      els.btnModeMobile.addEventListener('click', function () { applyViewMode('mobile'); });
+      els.btnModeA4.addEventListener('click', function () { applyViewMode('a4'); });
+      els.btnZoomIn.addEventListener('click', function () { state.zoom += 0.15; applyA4Zoom(); });
+      els.btnZoomOut.addEventListener('click', function () { state.zoom -= 0.15; applyA4Zoom(); });
+
+      els.btnViewDownload.addEventListener('click', function () { triggerPdfDownload(els.btnViewDownload); });
+      els.btnDownloadPdf.addEventListener('click', function () { triggerPdfDownload(els.btnDownloadPdf); });
+
+      els.btnSharePdf.addEventListener('click', openShareModal);
+      els.btnCloseShareModal.addEventListener('click', closeShareModal);
+      els.btnCloseShareFallback.addEventListener('click', closeShareModal);
+
+      els.btnProceedShare.addEventListener('click', function () {
+        if (shareFile && navigator.share && navigator.canShare && navigator.canShare({ files: [shareFile] })) {
+          navigator.share({
+            title: 'הצעת מחיר חתומה',
+            text: buildShareSummaryText(),
+            files: [shareFile]
+          }).then(closeShareModal).catch(function (err) {
+            if (!err || err.name !== 'AbortError') { showDesktopShareFallback(); }
+          });
+          return;
+        }
+        showDesktopShareFallback();
+      });
+
+      els.btnShareFb.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(buildShareSummaryText()).catch(function () {});
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !els.shareModal.classList.contains('hidden')) { closeShareModal(); }
+      });
+
+      els.btnShareCopy.addEventListener('click', function () {
+        var txt = buildShareSummaryText();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () {
+            els.btnShareCopy.textContent = 'הטקסט הועתק ✓';
+            window.setTimeout(function () { els.btnShareCopy.textContent = 'העתק טקסט'; }, 2000);
+          }).catch(function () {
+            showError('לא ניתן להעתיק אוטומטית בדפדפן זה.');
+          });
+        } else {
+          showError('העתקה אוטומטית אינה נתמכת בדפדפן זה.');
+        }
+      });
+
+      els.btnStartSign.addEventListener('click', function () {
+        hideError();
+        clearAllSignFieldErrors();
+        els.ctaSection.classList.add('hidden');
+        els.changeSection.classList.add('hidden');
+        els.signFormSection.classList.remove('hidden');
+        fitSigCanvas();
+
+        if (state.doc && state.doc.verifyMethod === 'email') {
+          els.otpBox.classList.remove('hidden');
+          els.otpCodeInput.focus();
+          sendOtpInBackground();
+        } else {
+          els.otpBox.classList.add('hidden');
+          els.signerNameInput.focus();
+        }
+      });
+
+      els.btnResendOtp.addEventListener('click', function () {
+        hideError();
+        state.otpVerified = false;
+        state.otpVerifiedCode = '';
+        els.otpStatusText.textContent = '';
+        clearFieldError(els.otpCodeInput, els.errOtpCode);
+        sendOtpInBackground();
+      });
+
+      els.otpCodeInput.addEventListener('input', function () {
+        var clean = els.otpCodeInput.value.replace(/\D/g, '').slice(0, 6);
+        if (els.otpCodeInput.value !== clean) {
+          els.otpCodeInput.value = clean;
+        }
+        clearFieldError(els.otpCodeInput, els.errOtpCode);
+        if (clean.length < 6) {
+          state.otpVerified = false;
+          state.otpVerifiedCode = '';
+          els.otpStatusText.textContent = '';
+          return;
+        }
+        if (clean.length === 6 && clean !== state.otpVerifiedCode) {
+          verifyOtpCodeNow(clean);
+        }
+      });
+
+      els.signerNameInput.addEventListener('input', function () {
+        clearFieldError(els.signerNameInput, els.errSignerName);
+      });
+
+      els.signerIdInput.addEventListener('input', function () {
+        var clean = els.signerIdInput.value.replace(/\D/g, '').slice(0, 9);
+        if (els.signerIdInput.value !== clean) {
+          els.signerIdInput.value = clean;
+        }
+        clearFieldError(els.signerIdInput, els.errSignerId);
+      });
+
+      els.chkAcceptTerms.addEventListener('change', function () {
+        clearFieldError(els.termsCheckRow, els.errAcceptTerms);
+      });
+
+      els.chkAcceptCancelPolicy.addEventListener('change', function () {
+        clearFieldError(els.cancelPolicyCheckRow, els.errAcceptCancel);
+      });
+
+      els.btnBackFromSign.addEventListener('click', function () {
+        hideError();
+        els.signFormSection.classList.add('hidden');
+        els.ctaSection.classList.remove('hidden');
+      });
+
+      els.btnOpenChange.addEventListener('click', function () {
+        hideError();
+        clearFieldError(els.changeTextInput, els.errChangeText);
+        els.ctaSection.classList.add('hidden');
+        els.changeSection.classList.remove('hidden');
+        els.changeTextInput.focus();
+      });
+
+      els.btnCancelChange.addEventListener('click', function () {
+        hideError();
+        els.changeSection.classList.add('hidden');
+        els.ctaSection.classList.remove('hidden');
+      });
+
+      els.changeTextInput.addEventListener('input', function () {
+        clearFieldError(els.changeTextInput, els.errChangeText);
+      });
+
+      els.btnSubmitChange.addEventListener('click', function () {
+        if (state.submittingChange) { return; }
+        hideError();
+        clearFieldError(els.changeTextInput, els.errChangeText);
+
+        var msg = els.changeTextInput.value.trim();
+        if (msg.length < 2) {
+          setFieldError(els.changeTextInput, els.errChangeText, 'יש לכתוב מה תרצו לשנות בהצעה.');
+          return;
+        }
+
+        state.submittingChange = true;
+        els.btnSubmitChange.disabled = true;
+        els.btnSubmitChange.textContent = 'שולח...';
+
+        callApi({ action: 'requestChange', token: state.token, message: msg })
+          .then(function (res) {
+            els.changeTextInput.value = '';
+            if (res && res.doc) {
+              renderDocument(res.doc);
+            }
+          })
+          .catch(function (err) {
+            showError(err && err.message ? err.message : 'שגיאה בשליחת בקשת השינוי.');
+          })
+          .finally(function () {
+            state.submittingChange = false;
+            els.btnSubmitChange.disabled = false;
+            els.btnSubmitChange.textContent = 'שלח בקשת שינוי';
+          });
+      });
+
+      els.btnConfirmSign.addEventListener('click', function () {
+        if (state.submittingSign) { return; }
+        hideError();
+        clearAllSignFieldErrors();
+
+        var needOtp = !!(state.doc && state.doc.verifyMethod === 'email');
+        var code = els.otpCodeInput.value.replace(/\D/g, '');
+        var signerName = els.signerNameInput.value.trim();
+        var signerId = els.signerIdInput.value.replace(/\D/g, '');
+        var acceptedTerms = els.chkAcceptTerms.checked;
+        var hasCancelPol = !!(state.doc && (state.doc.cancellationPolicy || (state.doc.snapshot && state.doc.snapshot.cancellationPolicy)));
+        var acceptedCancelPolicy = els.chkAcceptCancelPolicy.checked;
+
+        if (needOtp && code.length !== 6) {
+          setFieldError(els.otpCodeInput, els.errOtpCode, 'יש להזין קוד אימות בן 6 ספרות.');
+          return;
+        }
+        if (signerName.length < 2) {
+          setFieldError(els.signerNameInput, els.errSignerName, 'יש להזין שם מלא.');
+          return;
+        }
+        if (!isValidIsraeliId(signerId)) {
+          setFieldError(els.signerIdInput, els.errSignerId, 'מספר תעודת הזהות אינו תקין.');
+          return;
+        }
+        if (!acceptedTerms) {
+          setFieldError(els.termsCheckRow, els.errAcceptTerms, 'חובה לאשר את ההצעה והתנאים.');
+          return;
+        }
+        if (hasCancelPol && !acceptedCancelPolicy) {
+          setFieldError(els.cancelPolicyCheckRow, els.errAcceptCancel, 'חובה לאשר את מדיניות הביטול.');
+          return;
+        }
+        if (!state.hasDrawn) {
+          setFieldError(els.sigPadWrap, els.errSigPad, 'יש לחתום בתוך מסגרת החתימה.');
+          return;
+        }
+
+        var pngData = exportSmallPng();
+        if (pngData.length > 40000) {
+          setFieldError(els.sigPadWrap, els.errSigPad, 'החתימה גדולה מדי. יש לנקות ולחתום שוב.');
+          return;
+        }
+
+        state.submittingSign = true;
+        els.btnConfirmSign.disabled = true;
+        els.btnConfirmSign.textContent = 'שומר חתימה...';
+
+        callApi({
+          action: 'submitSignature',
+          token: state.token,
+          code: code,
+          signerName: signerName,
+          signerId: signerId,
+          acceptedTerms: acceptedTerms,
+          acceptedCancelPolicy: acceptedCancelPolicy,
+          signatureDataUrl: pngData
+        })
+          .then(function (res) {
+            els.signerIdInput.value = '';
+            if (res && res.doc) {
+              renderDocument(res.doc);
+              els.signedSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          })
+          .catch(function (err) {
+            var msgTxt = err && err.message ? err.message : 'שגיאה בשמירת החתימה.';
+            showError(msgTxt);
+            if (needOtp && msgTxt.indexOf('קוד') >= 0) {
+              state.otpVerified = false;
+              state.otpVerifiedCode = '';
+              els.otpStatusText.textContent = '';
+              setFieldError(els.otpCodeInput, els.errOtpCode, msgTxt);
+            }
+          })
+          .finally(function () {
+            state.submittingSign = false;
+            els.btnConfirmSign.disabled = false;
+            els.btnConfirmSign.textContent = 'אשר וחתום';
+          });
+      });
+
+      // Boot
+      if (window.top !== window.self) {
+        document.body.textContent = 'יש לפתוח את הקישור ישירות בדפדפן.';
+        return;
+      }
+      try { state.token = extractTokenFromHash(); } catch (e) { state.token = ''; }
+      if (!state.token) {
+        els.skeletonView.classList.add('hidden');
+        showError('הקישור אינו תקין או שחסר מזהה מסמך.');
+        return;
+      }
+
+      callApi({ action: 'getDoc', token: state.token })
+        .then(function (res) {
+          if (res && res.doc) {
+            renderDocument(res.doc);
+          } else {
+            els.skeletonView.classList.add('hidden');
+            showError('לא ניתן לטעון את המסמך.');
+          }
+        })
+        .catch(function (err) {
+          els.skeletonView.classList.add('hidden');
+          showError(err && err.message ? err.message : 'שגיאה בטעינת המסמך.');
+        });
+    })();
+  </script>
+</body>
+</html>
